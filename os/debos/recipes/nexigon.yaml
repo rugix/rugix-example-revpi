@@ -118,6 +118,11 @@ actions:
       [forwarding]
       enabled = true
       allow-all-ports = true
+
+      # Report the firewalls of the device. firewalld manages the firewall of
+      # RevPi OS, so the agent does not manage it.
+      [integrations.firewall]
+      enabled = true
       EOF
 
       {{- if eq $provisioning "true" }}

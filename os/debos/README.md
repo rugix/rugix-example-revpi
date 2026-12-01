@@ -65,6 +65,7 @@ This image includes:
   Agent, and Rugix Apps management.
 - Nexigon forwarding to all TCP ports on the device loopback interface.
 - Nexigon remote access to the RevPi Web UI.
+- A report of the device's firewalls in Nexigon.
 - PiCtory dashboard data as a Nexigon device property.
 
 Flash the image to the RevPi storage. With `bmaptool`:
@@ -120,6 +121,11 @@ Nexigon Agent installs system updates with Rugix Ctrl. Select the release for a
 device with **Configure Updates** on its device page. The example permits
 Nexigon users with remote-access permissions to forward any TCP port on the
 device loopback interface.
+
+Nexigon Agent reports the firewalls of the device, including the firewalld
+zones of RevPi OS, on the **Firewall** page of the device. firewalld keeps
+managing the firewall, so its rule for port `6947` remains after pairing. The
+agent closes the pairing endpoint itself once the device is paired.
 
 When Nexigon is enabled for a `basic`, `lite`, or `default` image, the build
 also exposes the RevPi Web UI through a loopback-only Apache listener. The
