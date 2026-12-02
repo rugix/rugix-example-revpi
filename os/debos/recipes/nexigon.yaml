@@ -8,7 +8,7 @@
 {{- $tag := or .tag "stable" -}}
 {{- $interval := or .interval "4h" -}}
 {{- $watchdog_timeout := or .watchdog_timeout "300" -}}
-{{- $agent_version := or .agent_version "v0.7.0-7-gd169ac1" -}}
+{{- $agent_version := or .agent_version "v0.7.0-8-g7fffc01" -}}
 {{- $provisioning := or .provisioning "false" -}}
 {{- $docker := or .docker "false" -}}
 {{- $rugix_apps := or .rugix_apps "false" -}}

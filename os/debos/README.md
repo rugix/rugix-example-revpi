@@ -151,7 +151,7 @@ publishing script adds, so this example's unsigned app bundles install.
 ## Nexigon Agent Integrations
 
 Nexigon-enabled images built from this workflow use Agent Git build
-`v0.7.0-7-gd169ac1`. If your downloaded image predates these integrations,
+`v0.7.0-8-g7fffc01`. If your downloaded image predates these integrations,
 [build an image locally](#build-an-image-locally). On a compatible self-hosted
 Nexigon Hub, set the relevant keys to `true` under `[instance.features]` to
 access the integration pages.
@@ -160,7 +160,7 @@ access the integration pages.
 | --- | --- |
 | `systemd` | Manage units and read their journal logs on the **Services** page. The built-in integration replaces the legacy `nexigon-systemd` commands. |
 | `firewall` | Inspect nftables tables and, when firewalld is running, its zones on the **Firewall** page. |
-| `system-runtime` | View the Agent component and Nexigon Hub connectivity check on the **Health** and **Components** pages. |
+| `system-runtime` | View the Nexigon Hub connection check on the **Health** page and any components declared by the system image or apps on the **Components** page. |
 | `docker` | Manage Docker containers and Compose stacks, and open container consoles on images built with Docker. |
 | `network` | Inspect and configure connections on the **Network** page for images with NetworkManager. |
 
@@ -267,7 +267,7 @@ update bundle that can be installed on an already running Rugix-managed RevPi.
   example.
 - `nexigon`: Install and configure Nexigon integration. Default: `false`.
 - `nexigon_agent_version`: Published Nexigon Agent release or Git build
-  identifier. Default: `v0.7.0-7-gd169ac1`. An override must support the
+  identifier. Default: `v0.7.0-8-g7fffc01`. An override must support the
   integrations you plan to use.
 - `nexigon_provisioning`: Enable local Nexigon pairing on port `6947`. Default:
   `false`.
