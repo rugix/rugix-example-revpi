@@ -17,6 +17,9 @@ The [debos example](./os/debos) shows how to build a Rugix-managed RevPi OS imag
 RevPi debos workflow. Beyond the standard workflow, it provides recipes for the Rugix Apps
 runtime, Rugix A/B system updates, optional Rugix Admin integration, and
 [Nexigon](https://nexigon.cloud) integration for device management at scale.
+The [Agent integrations](os/debos/README.md#nexigon-agent-integrations) cover
+services, device health, firewalls, and images that include Docker or
+NetworkManager.
 
 By adopting this stack for your device you get:
 

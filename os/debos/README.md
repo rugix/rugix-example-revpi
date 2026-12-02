@@ -114,8 +114,10 @@ curl --data "XXXXXX-XXXX" http://DEVICE_ADDRESS:6947/pair
 
 Replace `DEVICE_ADDRESS` with the RevPi hostname or IP address.
 
-The provisioning image opens port `6947` for local pairing. After pairing, the
-device appears in Nexigon and can use the included remote commands and terminal.
+The provisioning image opens TCP port `6947` in firewalld for local pairing.
+After pairing, firewalld retains the rule and Nexigon Agent stops listening
+on that port. The device appears in Nexigon and can use remote commands and
+terminal access.
 Nexigon Agent installs system updates with Rugix Ctrl. Select the release for a
 device with **Configure Updates** on its device page. The example permits
 Nexigon users with remote-access permissions to forward any TCP port on the
@@ -145,6 +147,30 @@ and the agent installs it and keeps it running. Nexigon Hub can also start, stop
 roll back, and remove apps that you installed by other means. The agent verifies
 app bundles with the bundle hash from their metadata in Nexigon Hub, which the
 publishing script adds, so this example's unsigned app bundles install.
+
+## Nexigon Agent Integrations
+
+Nexigon-enabled images built from this workflow use Agent Git build
+`v0.7.0-8-g7fffc01`. If your downloaded image predates these integrations,
+[build an image locally](#build-an-image-locally). On a compatible self-hosted
+Nexigon Hub, set the relevant keys to `true` under `[instance.features]` to
+access the integration pages.
+
+| Nexigon Hub setting | What the image provides |
+| --- | --- |
+| `systemd` | Manage units and read their journal logs on the **Services** page. The built-in integration replaces the legacy `nexigon-systemd` commands. |
+| `firewall` | Inspect nftables tables and, when firewalld is running, its zones on the **Firewall** page. |
+| `system-runtime` | View the Nexigon Hub connection check on the **Health** page and any components declared by the system image or apps on the **Components** page. |
+| `docker` | Manage Docker containers and Compose stacks, and open container consoles on images built with Docker. |
+| `network` | Inspect and configure connections on the **Network** page for images with NetworkManager. |
+
+On images with firewalld, it manages the firewall and the rules installed by
+RevPi OS packages. Nexigon Agent reports firewall state in read-only mode.
+
+Nexigon Agent uses the NetworkManager supplied by the standard RevPi OS flavours.
+It tests profile changes under a checkpoint, saves them after verifying a fresh
+connection to Nexigon Hub, and rolls them back if that check fails. Rugix
+preserves the profiles and NetworkManager state across A/B updates.
 
 ## Try Rugix Apps
 
@@ -240,9 +266,9 @@ update bundle that can be installed on an already running Rugix-managed RevPi.
   signature verification and compatibility checks. Default: `true` for this
   example.
 - `nexigon`: Install and configure Nexigon integration. Default: `false`.
-- `nexigon_agent_version`: Nexigon Agent version to install, either a release
-  such as `v0.7.0` or a development build such as `git-c17a888`. Default:
-  `v0.7.0`.
+- `nexigon_agent_version`: Published Nexigon Agent release or Git build
+  identifier. Default: `v0.7.0-8-g7fffc01`. An override must support the
+  integrations you plan to use.
 - `nexigon_provisioning`: Enable local Nexigon pairing on port `6947`. Default:
   `false`.
 - `version`: Version embedded in `/etc/rugix/system-build-info.json` when
