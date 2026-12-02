@@ -37,3 +37,6 @@ file = "/etc/default/opcua-revpi-server"
 # Local network profiles are device configuration, not image content.
 [[persist]]
 directory = "/etc/NetworkManager/system-connections"
+
+[[persist]]
+directory = "/var/lib/NetworkManager"

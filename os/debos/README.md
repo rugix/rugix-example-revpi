@@ -65,7 +65,6 @@ This image includes:
   Agent, and Rugix Apps management.
 - Nexigon forwarding to all TCP ports on the device loopback interface.
 - Nexigon remote access to the RevPi Web UI.
-- A report of the device's firewalls in Nexigon.
 - PiCtory dashboard data as a Nexigon device property.
 
 Flash the image to the RevPi storage. With `bmaptool`:
@@ -115,17 +114,14 @@ curl --data "XXXXXX-XXXX" http://DEVICE_ADDRESS:6947/pair
 
 Replace `DEVICE_ADDRESS` with the RevPi hostname or IP address.
 
-The provisioning image opens port `6947` for local pairing. After pairing, the
-device appears in Nexigon and can use the included remote commands and terminal.
+The provisioning image opens TCP port `6947` in firewalld for local pairing.
+After pairing, firewalld retains the rule and Nexigon Agent stops listening
+on that port. The device appears in Nexigon and can use remote commands and
+terminal access.
 Nexigon Agent installs system updates with Rugix Ctrl. Select the release for a
 device with **Configure Updates** on its device page. The example permits
 Nexigon users with remote-access permissions to forward any TCP port on the
 device loopback interface.
-
-Nexigon Agent reports the firewalls of the device, including the firewalld
-zones of RevPi OS, on the **Firewall** page of the device. firewalld keeps
-managing the firewall, so its rule for port `6947` remains after pairing. The
-agent closes the pairing endpoint itself once the device is paired.
 
 When Nexigon is enabled for a `basic`, `lite`, or `default` image, the build
 also exposes the RevPi Web UI through a loopback-only Apache listener. The
@@ -151,6 +147,30 @@ and the agent installs it and keeps it running. Nexigon Hub can also start, stop
 roll back, and remove apps that you installed by other means. The agent verifies
 app bundles with the bundle hash from their metadata in Nexigon Hub, which the
 publishing script adds, so this example's unsigned app bundles install.
+
+## Nexigon Agent Integrations
+
+Nexigon-enabled images built from this workflow use Agent Git build
+`v0.7.0-7-gd169ac1`. If your downloaded image predates these integrations,
+[build an image locally](#build-an-image-locally). On a compatible self-hosted
+Nexigon Hub, set the relevant keys to `true` under `[instance.features]` to
+access the integration pages.
+
+| Nexigon Hub setting | What the image provides |
+| --- | --- |
+| `systemd` | Manage units and read their journal logs on the **Services** page. The built-in integration replaces the legacy `nexigon-systemd` commands. |
+| `firewall` | Inspect nftables tables and, when firewalld is running, its zones on the **Firewall** page. |
+| `system-runtime` | View the Agent component and Nexigon Hub connectivity check on the **Health** and **Components** pages. |
+| `docker` | Manage Docker containers and Compose stacks, and open container consoles on images built with Docker. |
+| `network` | Inspect and configure connections on the **Network** page for images with NetworkManager. |
+
+On images with firewalld, it manages the firewall and the rules installed by
+RevPi OS packages. Nexigon Agent reports firewall state in read-only mode.
+
+Nexigon Agent uses the NetworkManager supplied by the standard RevPi OS flavours.
+It tests profile changes under a checkpoint, saves them after verifying a fresh
+connection to Nexigon Hub, and rolls them back if that check fails. Rugix
+preserves the profiles and NetworkManager state across A/B updates.
 
 ## Try Rugix Apps
 
@@ -246,9 +266,9 @@ update bundle that can be installed on an already running Rugix-managed RevPi.
   signature verification and compatibility checks. Default: `true` for this
   example.
 - `nexigon`: Install and configure Nexigon integration. Default: `false`.
-- `nexigon_agent_version`: Nexigon Agent version to install, either a release
-  such as `v0.7.0` or a development build such as `git-c17a888`. Default:
-  `v0.7.0`.
+- `nexigon_agent_version`: Published Nexigon Agent release or Git build
+  identifier. Default: `v0.7.0-7-gd169ac1`. An override must support the
+  integrations you plan to use.
 - `nexigon_provisioning`: Enable local Nexigon pairing on port `6947`. Default:
   `false`.
 - `version`: Version embedded in `/etc/rugix/system-build-info.json` when

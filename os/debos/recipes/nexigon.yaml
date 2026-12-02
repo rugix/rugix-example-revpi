@@ -8,8 +8,9 @@
 {{- $tag := or .tag "stable" -}}
 {{- $interval := or .interval "4h" -}}
 {{- $watchdog_timeout := or .watchdog_timeout "300" -}}
-{{- $agent_version := or .agent_version "v0.7.0" -}}
+{{- $agent_version := or .agent_version "v0.7.0-7-gd169ac1" -}}
 {{- $provisioning := or .provisioning "false" -}}
+{{- $docker := or .docker "false" -}}
 {{- $rugix_apps := or .rugix_apps "false" -}}
 
 architecture: {{ $arch }}
@@ -22,6 +23,7 @@ actions:
       - ca-certificates
       - curl
       - jq
+      - nftables
       - util-linux
       {{- if eq $provisioning "true" }}
       - firewalld
@@ -119,11 +121,36 @@ actions:
       enabled = true
       allow-all-ports = true
 
-      # Report the firewalls of the device. firewalld manages the firewall of
-      # RevPi OS, so the agent does not manage it.
+      [integrations.systemd]
+      enabled = true
+
+      # RevPi OS configures firewalld and its zones through vendor packages.
       [integrations.firewall]
       enabled = true
+      manage = false
+
+      [integrations.system-runtime]
+      enabled = true
       EOF
+
+      # A custom ospack may omit the vendor NetworkManager packages.
+      if [ -x "$ROOTDIR/usr/sbin/NetworkManager" ]; then
+          cat >>"$ROOTDIR"/etc/nexigon/agent.toml <<'EOF'
+
+      [integrations.network]
+      enabled = true
+      EOF
+      fi
+
+      {{- if eq $docker "true" }}
+      cat >>"$ROOTDIR"/etc/nexigon/agent.toml <<'EOF'
+
+      [integrations.docker]
+      enabled = true
+      exec = true
+      stacks = true
+      EOF
+      {{- end }}
 
       {{- if eq $provisioning "true" }}
       cat >>"$ROOTDIR"/etc/nexigon/agent.toml <<'EOF'
