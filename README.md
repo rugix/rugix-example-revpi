@@ -126,8 +126,8 @@ Rugix has been created and is maintained by [Silitics](https://silitics.com). Lo
 This repository contains files under multiple licenses. Files derived from or
 based on the KUNBUS Revolution Pi debos workflow are licensed under
 GPL-2.0-or-later as indicated by their SPDX headers and the REUSE metadata in
-`os/debos`. Other original Rugix/Silitics material is licensed under either MIT or Apache
-2.0 at your option, unless a file states a different license. Check the SPDX
+`os/debos`. Other original Rugix/Silitics material is licensed under either
+[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE) at your option, unless a file states a different license. Check the SPDX
 headers for the authoritative per-file license.
 
 ---
